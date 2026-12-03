@@ -1,0 +1,37 @@
+workflow:
+  meta:
+    name: JYVIPMapper
+
+  workflows:
+    jyvipmapper-ios:
+      name: JY VIP Mapper iOS
+      environment:
+        groups: []
+        vars: []
+        ios_signing:
+          distribution_type: development
+      scripts:
+        - name: Build IPA without signing
+          script: |
+            cd $CM_BUILD_DIR
+            xcodebuild -project JYVIPMapper.xcodeproj \
+              -scheme JYVIPMapper \
+              -configuration Release \
+              -sdk iphoneos \
+              -derivedDataPath ./build \
+              CODE_SIGN_IDENTITY="" \
+              CODE_SIGNING_REQUIRED=NO \
+              CODE_SIGNING_ALLOWED=NO \
+              PRODUCT_BUNDLE_IDENTIFIER=com.jy.vipmapper
+        - name: Create IPA
+          script: |
+            APP_PATH="$CM_BUILD_DIR/build/Build/Products/Release-iphoneos/JYVIPMapper.app"
+            mkdir -p Payload
+            cp -r "$APP_PATH" Payload/
+            zip -r "$CM_BUILD_DIR/jyvipmapper-unsigned.ipa" Payload
+      artifacts:
+        - "*.ipa"
+      publishing:
+        email:
+          recipients:
+            - noreply@example.com
